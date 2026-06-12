@@ -1,0 +1,60 @@
+pipeline{
+	agent any
+	tools{
+		maven 'Maven'
+		jdk 'JDK17'
+	}
+	stages{
+		stage('Checkout')
+		{
+			steps{
+				git branch:'main',
+				url:'https://github.com/kryptoadi/finalassessment.git'
+			}
+		}
+		stage('Clean'){
+			steps{
+				bat 'mvn clean'
+			}
+			
+		}
+		stage('Build'){
+			steps{
+				bat 'mvn compile'
+			}
+			
+			
+		}
+		stage('Execute Tests'){
+			steps{
+				bat 'mvn test'
+			}
+			
+			
+		}
+		stage('Generate Report'){
+			steps{
+				publishHTML([
+					allowMissing:True,
+					alwaysLinkToLastBuild:true,keepAll:true,
+					reportDir:'test-output',
+					reportFiles:'emailable-report.html',
+					reportName:'TestNG Report'
+				])
+			}
+			
+		}
+	}
+	post{
+		always{
+			archiveArtifacts artifacts:'test-output/**/*.*',
+			fingerprint:true
+		}
+		success{
+			echo 'Build Successful'
+		}
+		failure{
+			echo 'Build Failed'
+		}
+	}
+}
